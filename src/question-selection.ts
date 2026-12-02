@@ -24,8 +24,12 @@ export function sourceQuestionFor(el: HTMLElement, text: string): SourceQuestion
   if (line !== undefined) { const exact = matches.find(q => q.line === Number(line)); if (exact) return exact; }
   if (matches.length === 1) return matches[0];
   const n = titleNumber(title);
-  const numbered = entries.filter(q => q.root && q.question === n && q.kind === kind);
-  return numbered.length === 1 ? numbered[0] : undefined;
+  const sameKind = entries.filter(q => q.root && q.question === n && q.kind === kind);
+  if (sameKind.length === 1) return sameKind[0];
+  // Renderers may normalize callout metadata; a unique visible Q number still
+  // identifies its source question without falling back to viewport order.
+  const visibleNumber = entries.filter(q => q.root && q.question === n);
+  return visibleNumber.length === 1 ? visibleNumber[0] : undefined;
 }
 export function parseQuestionSelection(input: string): number[] | null {
   const values: number[] = [];
