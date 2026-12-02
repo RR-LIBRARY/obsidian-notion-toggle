@@ -15,6 +15,8 @@ export interface MigratableSettings {
   scrollMemory?: unknown;
   scrollPerNote?: unknown;
   srs?: unknown;
+  /** Tracked research results are user data, not a preference. */
+  researchRuns?: unknown;
   /** Removed in v3: Enter never changes depth; Tab/Shift+Tab own nesting. */
   nestedEnter?: unknown;
   /** v4: normal Toggle list rows start neutral; grading colours are applied explicitly. */
@@ -58,15 +60,13 @@ export function sanitizePerNote(v: unknown): Record<string, PerNoteEntry> {
 
 export interface MigrationResult<T> {
   settings: T;
-  /** Versions the data travelled through, oldest first (for the debug log). */
+  /** Versions the data travelled, oldest first (for the debug log). */
   from: number;
   changed: boolean;
 }
 
 /**
- * Bring a loaded settings object up to `SETTINGS_VERSION`.
- *
- * Migrations are additive and idempotent: running this twice is a no-op, and
+ * Bring a loaded settings object up to `SETTINGS_VERSION` and id%ypotent: running this twice is a no-op, and
  * an already-current file is returned untouched apart from the stamp.
  */
 export function migrateSettings<T extends MigratableSettings>(raw: T): MigrationResult<T> {
@@ -93,4 +93,14 @@ export function migrateSettings<T extends MigratableSettings>(raw: T): Migration
     changed = true;
   }
   return { settings, from, changed };
+}
+
+/** Keep durable learning/research data while preferences are restored from defaults. */
+export function preserveSettingsData(settings: MigratableSettings): Partial<MigratableSettings> {
+  const preserved: Partial<MigratableSettings> = {};
+  for (const key of ["scrollMemory", "srs", "researchRuns"] as const) {
+    const value = settings[key];
+    if (value !== undefined) preserved[key] = value;
+  }
+  return preserved;
 }
