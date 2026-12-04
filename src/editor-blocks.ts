@@ -1,3 +1,4 @@
+import { sourceLinesOutsideFences } from "./toggle-review";
 /**
  * v1.3.1 — pure document/editor transforms extracted out of main.ts.
  *
@@ -121,31 +122,49 @@ function cleanInlineHtml(text: string): string {
 
 /* ---------- Auto-numbering (pure, testable) ---------- */
 
-/** A numbered callout toggle header: "> [!x]- **12. Question**" */
-export const NUMBERED_HEADER = /^(>\s*\[![^\]]+\][+-]\s*(?:\*\*)?)(\d+)\.\s?/;
+/** A numbered callout toggle header at any blockquote depth. */
+export const NUMBERED_HEADER = /^((?:>\s*)+\[![^\]]+\][+-]\s*(?:\*\*)?)(\d+)\.\s?/;
 /** A numbered <summary>: "<summary><b>12. Question</b></summary>" */
 export const NUMBERED_SUMMARY = /^(\s*<summary>(?:<b>)?)(\d+)\.\s?/;
+
+/**
+ * Return source lines containing an existing number, using the shared
+ * quote-aware fence scanner so examples never count as live toggles.
+ */
+function numberedToggleLineIndexes(lines: string[]): number[] {
+  const visible = new Set(sourceLinesOutsideFences(lines.join("\n")));
+  const indexes: number[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!visible.has(index)) continue;
+    const line = lines[index] ?? "";
+    if (NUMBERED_HEADER.test(line) || NUMBERED_SUMMARY.test(line)) indexes.push(index);
+  }
+  return indexes;
+}
 
 /** Next number = (last numbered toggle found in these lines) + 1, else 1. */
 export function nextToggleNumber(lines: string[]): number {
   let last = 0;
-  for (const line of lines) {
-    const m = line.match(NUMBERED_HEADER) ?? line.match(NUMBERED_SUMMARY);
-    if (m) last = parseInt(m[2] ?? "0", 10);
+  for (const index of numberedToggleLineIndexes(lines)) {
+    const line = lines[index] ?? "";
+    const match = line.match(NUMBERED_HEADER) ?? line.match(NUMBERED_SUMMARY);
+    if (match) last = parseInt(match[2] ?? "0", 10);
   }
   return last + 1;
 }
 
-/** Rewrite every numbered toggle in the document as 1..N, in order. */
+/** Rewrite every numbered toggle in the document as 1..N, in source order. */
 export function renumberToggles(doc: string): string {
-  let n = 0;
-  const out = doc.split("\n").map((line) => {
-    const m = line.match(NUMBERED_HEADER) ?? line.match(NUMBERED_SUMMARY);
-    if (!m) return line;
-    n += 1;
-    return line.replace(m[0], `${m[1]}${n}. `);
-  });
-  return n === 0 ? doc : out.join("\n");
+  const lines = doc.split("\n");
+  let number = 0;
+  for (const index of numberedToggleLineIndexes(lines)) {
+    const line = lines[index] ?? "";
+    const match = line.match(NUMBERED_HEADER) ?? line.match(NUMBERED_SUMMARY);
+    if (!match) continue;
+    number += 1;
+    lines[index] = line.replace(match[0], `${match[1]}${number}. `);
+  }
+  return number === 0 ? doc : lines.join("\n");
 }
 
 /* ---------- MCQ + Match the following (pure, testable) ---------- */

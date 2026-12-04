@@ -1,3 +1,9 @@
+## 1.9.35
+- Quiz and Autoscroll now start from the chosen question: selection falls back to the visible Q number when Obsidian renders callout metadata differently, so runs no longer begin at Q3.
+- New "Reset all settings" button at the top of the settings tab, with a confirmation. Preferences return to defaults; recall progress and research runs are kept.
+- Auto-numbering and "Renumber toggles in note" cover nested toggles at every level and HTML summaries, and ignore fenced examples.
+- Compact settings layout: tighter rows so every control stays easy to reach.
+
 ## 1.9.34
 - Typed start numbers follow explicit question labels (Q35 means Q35), not viewport positions or a count that shifts when earlier questions are missing. Source-backed toggle ordinals remain stable across lazy rendering.
 - Start field accepts comma sequences and ranges: 35 continues sequentially; 35,40,48 visits just those questions in typed order. Sequences use question-route stops in all advance modes, including screens, with full Think and answer dwell.

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-notion-toggle",
-  "version": "1.9.34",
+  "version": "1.9.35",
   "description": "Notion-style toggle plugin for Obsidian",
   "private": true,
   "scripts": {

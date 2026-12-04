@@ -27,6 +27,7 @@ import { renderResearchSettings } from "./research/settings";
 import { renderVoiceSettings } from "./voice/settings";
 import { renderOutlineSettings } from "./outline-settings";
 import { scheduleStoreSummary } from "./maintenance";
+import { renderSettingsReset } from "./settings-reset-ui";
 import { hotkeyLabel } from "./guide";
 import { QUIZ_SECONDS_MAX, QUIZ_SECONDS_MIN, REVEAL_SECONDS_MAX, clampQuizSeconds, clampRevealSeconds } from "./quiz";
 import { HOTKEYS } from "./guide";
@@ -53,7 +54,7 @@ export class NotionToggleSettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-
+    renderSettingsReset(containerEl, this.app, this.plugin, () => this.display());
     new Setting(containerEl)
       .setName("Auto-link note names while typing")
       .setDesc("Likhe hue words bane note ke naam se match hon to [[link]] banenge. Voice linking alag rahegi.")
@@ -144,7 +145,6 @@ export class NotionToggleSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         });
       });
-
 
     new Setting(containerEl)
       .setName("Auto-continue on Enter")

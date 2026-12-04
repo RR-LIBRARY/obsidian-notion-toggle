@@ -83,6 +83,8 @@ const OBSIDIAN_SHELLS = new Set([
   // v1.5.1 — view-mode shell around the pure reader-mode module.
   "src/reader-mode-view.ts",
   "src/settings-tab.ts",
+  // Dedicated reset controls keep the large settings tab under its size limit.
+  "src/settings-reset-ui.ts",
   "src/perf-report-modal.ts",
   "src/guide.ts",
   "src/stats-panel.ts",
